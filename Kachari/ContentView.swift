@@ -8,15 +8,39 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var screen: AppScreen = .home
+    @StateObject private var settingsModel = ParentSettingsModel()
+
+    private let mailService: any MailServiceProtocol = MockMailService()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        switch screen {
+        case .home:
+            HomeView(
+                onStartMailJob: { screen = .mailJob },
+                onOpenSettings: { screen = .parentSettings }
+            )
+
+        case .mailJob:
+            MailJobView(
+                mailService: mailService,
+                recipients: settingsModel.recipients,
+                onExit: { screen = .home }
+            )
+
+        case .parentSettings:
+            ParentSettingsView(
+                model: settingsModel,
+                onDismiss: { screen = .home }
+            )
         }
-        .padding()
     }
+}
+
+enum AppScreen {
+    case home
+    case mailJob
+    case parentSettings
 }
 
 #Preview {
